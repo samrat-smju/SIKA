@@ -214,7 +214,7 @@ class SikaWindow(QMainWindow):
             self.speech.stop()
             self.status.setText("●  READY")
 
-    def closeEvent(self, event) -> None
+    def closeEvent(self, event) -> None:
         self.speech.stop()
         if self.listener is not None and self.listener.isRunning():
             self.listener.requestInterruption()

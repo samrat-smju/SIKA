@@ -9,6 +9,7 @@ import webbrowser
 from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote_plus, urlsplit
+
 from .base import SkillResult
 
 

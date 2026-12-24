@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import sys
+
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
@@ -213,7 +214,7 @@ class SikaWindow(QMainWindow):
             self.speech.stop()
             self.status.setText("●  READY")
 
-    def closeEvent(self, event) -> None:  # noqa: N802 - Qt method name
+    def closeEvent(self, event) -> None
         self.speech.stop()
         if self.listener is not None and self.listener.isRunning():
             self.listener.requestInterruption()

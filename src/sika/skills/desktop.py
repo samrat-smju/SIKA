@@ -10,6 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import quote_plus, urlsplit
 
+
 from .base import SkillResult
 
 
@@ -60,8 +61,8 @@ class DesktopSkill:
             return self._open_folder(Path.home() / "Desktop", "Desktop")
 
         search_command = self._strip_wake_phrase(command.strip())
-        search_command = re.sub(r"\s+please$", "", search_command, flags=re.I)
-        search = re.fullmatch(r"(?:search(?: the web)? for|google)\s+(.+)", search_command, re.I)
+        search_command = re.sub(r"\s+please$", "", search_command, flags=re.IGNORECASE)
+        search = re.fullmatch(r"(?:search(?: the web)? for|google)\s+(.+)", search_command, re.IGNORECASE)
         if search:
             query = search.group(1).strip()
             if not query:
@@ -76,12 +77,12 @@ class DesktopSkill:
             return SkillResult(True, f"Searching the web for {query}.")
 
         original = self._strip_wake_phrase(command.strip())
-        original = re.sub(r"\s+please$", "", original, flags=re.I)
-        website = re.fullmatch(r"open website\s+(https?://\S+)", original, re.I)
+        original = re.sub(r"\s+please$", "", original, flags=re.IGNORECASE)
+        website = re.fullmatch(r"open website\s+(https?://\S+)", original, re.IGNORECASE)
         if website:
             return self._open_website(website.group(1))
 
-        note = re.fullmatch(r"(?:create|save) note\s+(.+)", original, re.I | re.S)
+        note = re.fullmatch(r"(?:create|save) note\s+(.+)", original, re.IGNORECASE | re.DOTALL)
         if note:
             return self._save_note(note.group(1).strip())
 
@@ -89,7 +90,7 @@ class DesktopSkill:
 
     @staticmethod
     def _strip_wake_phrase(command: str) -> str:
-        return re.sub(r"^(?:hey\s+)?sika[,:\s]+", "", command, flags=re.I).strip()
+        return re.sub(r"^(?:hey\s+)?sika[,:\s]+", "", command, flags=re.IGNORECASE).strip()
 
     @staticmethod
     def _normalize(command: str) -> str:

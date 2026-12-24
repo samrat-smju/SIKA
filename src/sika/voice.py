@@ -6,6 +6,8 @@ Text-to-speech runs on a worker thread so the Qt interface stays responsive.
 
 from __future__ import annotations
 
+import logging
+
 from PySide6.QtCore import QObject, QThread, Signal
 
 
@@ -42,7 +44,7 @@ class ListenWorker(QThread):
             text = recognizer.recognize_google(audio, language=self.language)
             if not self.isInterruptionRequested() and text.strip():
                 self.transcript.emit(text.strip())
-        except Exception as exc:  # Speech/audio exceptions vary between drivers and platforms.
+        except Exception as exc:  # noqa: BLE001 - audio drivers raise platform-specific exceptions.
             if not self.isInterruptionRequested():
                 self.failed.emit(self._friendly_error(exc))
 
@@ -88,14 +90,16 @@ class _SpeechWorker(QThread):
                 self.msleep(10)
             if self.isInterruptionRequested():
                 engine.stop()
-        except Exception as exc:
+        except Exception as exc:  # noqa: BLE001 - TTS backends expose different driver exceptions.
             self.failed.emit(f"Speech output is unavailable: {exc}")
         finally:
             if engine is not None and loop_started:
                 try:
                     engine.endLoop()
-                except Exception:
-                    pass
+                except Exception:  # noqa: BLE001 - ignore cleanup errors after speech has stopped.
+                    logging.getLogger(__name__).debug(
+                        "Ignoring text-to-speech event-loop cleanup error", exc_info=True
+                    )
 
 
 class SpeechOutput(QObject):

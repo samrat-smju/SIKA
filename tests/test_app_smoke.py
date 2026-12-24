@@ -2,20 +2,20 @@
 
 from __future__ import annotations
 
+import importlib
 import os
 
 import pytest
 
 
 os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-pytest.importorskip("PySide6")
-
-from PySide6.QtWidgets import QApplication  # noqa: E402
-
-from sika.app import SikaWindow  # noqa: E402
 
 
 def test_main_window_constructs_and_closes():
+    pytest.importorskip("PySide6")
+    QApplication = importlib.import_module("PySide6.QtWidgets").QApplication
+    SikaWindow = importlib.import_module("sika.app").SikaWindow
+
     application = QApplication.instance() or QApplication([])
     window = SikaWindow()
 

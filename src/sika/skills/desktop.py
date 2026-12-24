@@ -12,7 +12,6 @@ from urllib.parse import quote_plus, urlsplit
 
 from .base import SkillResult
 
-
 APP_ALIASES: dict[str, tuple[str, ...]] = {
     "notepad": ("notepad", "open notepad", "নোটপ্যাড খোলো", "নোটপ্যাড চালু করো"),
     "calculator": (

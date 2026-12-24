@@ -96,7 +96,7 @@ class _SpeechWorker(QThread):
             if engine is not None and loop_started:
                 try:
                     engine.endLoop()
-                except Exception:  # noqa: BLE001 - ignore cleanup errors after speech has stopped.
+                except Exception:
                     logging.getLogger(__name__).debug(
                         "Ignoring text-to-speech event-loop cleanup error", exc_info=True
                     )

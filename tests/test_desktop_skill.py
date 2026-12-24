@@ -1,5 +1,6 @@
 from urllib.parse import parse_qs, urlparse
 
+from sika.skills.base import SkillResult
 from sika.skills.desktop import DesktopSkill
 
 
@@ -139,12 +140,19 @@ def test_save_note_writes_utf8_text_without_overwriting(tmp_path):
     }
 
 
-def test_bangla_calculator_alias_is_recognized_on_non_windows(monkeypatch):
-    monkeypatch.setattr("sika.skills.desktop.os.name", "posix")
+def test_bangla_calculator_alias_is_recognized(monkeypatch):
+    opened_apps = []
+
+    def fake_open_app(app_name):
+        opened_apps.append(app_name)
+        return SkillResult(True, f"Opened {app_name}.")
+
+    monkeypatch.setattr(DesktopSkill, "_open_app", staticmethod(fake_open_app))
     result = DesktopSkill().run("ক্যালকুলেটর খোলো")
 
     assert result.handled
-    assert "Windows" in result.message
+    assert opened_apps == ["calculator"]
+    assert result.message == "Opened calculator."
 
 
 def test_windows_app_launch_uses_fixed_executable_and_no_shell(monkeypatch):

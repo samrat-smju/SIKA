@@ -1,0 +1,28 @@
+"""A headless UI smoke test; the real microphone is intentionally not exercised in CI."""
+
+from __future__ import annotations
+
+import os
+
+import pytest
+
+
+os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
+pytest.importorskip("PySide6")
+
+from PySide6.QtWidgets import QApplication  # noqa: E402
+
+from sika.app import SikaWindow  # noqa: E402
+
+
+def test_main_window_constructs_and_closes():
+    application = QApplication.instance() or QApplication([])
+    window = SikaWindow()
+
+    assert application is not None
+    assert window.windowTitle() == "SIKA — Voice Desktop Assistant"
+    assert window.minimumWidth() == 900
+    assert window.skills.dispatch("run arbitrary shell text").handled is False
+
+    window.close()
+    application.processEvents()

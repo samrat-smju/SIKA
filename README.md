@@ -4,12 +4,14 @@ SIKA is a Windows-first desktop voice assistant built with Python and PySide6. I
 
 ## Features
 
+- Draggable, always-on-top floating orb with animated activity states
 - Push-to-talk desktop interface
 - Speech recognition with bounded listening timeouts
 - Asynchronous text-to-speech worker to keep the UI responsive
 - Safe, allowlisted desktop actions; no arbitrary shell execution
 - Web search and URL validation
 - Local note creation without overwriting existing notes
+- Private local SQLite memory with explicit `remember title: details` and `recall keyword` commands
 - English and Bangla-friendly command handling
 
 ## Requirements
@@ -53,4 +55,4 @@ SIKA uses a fixed allowlist for desktop actions and does not execute arbitrary s
 
 ## Project status
 
-This is an early MVP, not a fully autonomous computer-control agent. Audio device compatibility and Windows packaging should be validated on the target machine.
+The floating orb and local memory are being developed in the Windows-only feature branch. This remains an evolving desktop assistant: wake-word listening, AI provider connections, approval-gated file operations, expanded automation and a signed Windows installer are not yet complete. Audio device compatibility and the packaged application must be validated on the target Windows machine.

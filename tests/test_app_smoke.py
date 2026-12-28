@@ -21,6 +21,9 @@ def test_main_window_constructs_and_closes():
     assert application is not None
     assert window.windowTitle() == "SIKA — Voice Desktop Assistant"
     assert window.minimumWidth() == 900
+    assert window.orb.state == "idle"
+    window._set_status("Listening… speak now")
+    assert window.orb.state == "listening"
     assert window.skills.dispatch("run arbitrary shell text").handled is False
 
     window.close()

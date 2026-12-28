@@ -74,7 +74,7 @@ class MemoryStore:
             raise ValueError("Memory content must contain 1 to 4000 characters.")
 
         now = datetime.now(timezone.utc).isoformat()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.execute(
                 """
                 INSERT INTO memories (title, content, created_at, updated_at)
@@ -111,7 +111,7 @@ class MemoryStore:
 
     def list_recent(self, limit: int = 20) -> list[Memory]:
         safe_limit = max(1, min(int(limit), 100))
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             rows = connection.execute(
                 """
                 SELECT id, title, content, created_at, updated_at

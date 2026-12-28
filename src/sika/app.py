@@ -214,7 +214,7 @@ class SikaWindow(QMainWindow):
             self._set_status("●  SPEAKING")
             self.speech.speak(answer)
         else:
-            self.status.setText("●  READY")
+            self._set_status("●  READY")
 
     def listen(self) -> None:
         if self.listener is not None and self.listener.isRunning():
@@ -222,36 +222,36 @@ class SikaWindow(QMainWindow):
         self.speech.stop()
         language = self.language.currentData()
         self.listener = ListenWorker(language, self)
-        self.listener.status.connect(self.status.setText)
+        self.listener.status.connect(self._set_status)
         self.listener.transcript.connect(self._on_transcript)
         self.listener.failed.connect(self._on_voice_error)
         self.listener.finished.connect(lambda: self.mic_button.setEnabled(True))
         self.mic_button.setEnabled(False)
-        self.status.setText("●  STARTING MICROPHONE")
+        self._set_status("●  STARTING MICROPHONE")
         self.listener.start()
 
     def _on_transcript(self, transcript: str) -> None:
-        self.status.setText("●  COMMAND CAPTURED")
+        self._set_status("●  COMMAND CAPTURED")
         self._handle_command(transcript)
-        self.status.setText("●  READY")
+        self._set_status("●  READY")
 
     def _on_voice_error(self, message: str) -> None:
         self._add_message("SIKA", message)
-        self.status.setText("●  VOICE INPUT ISSUE")
+        self._set_status("●  VOICE INPUT ISSUE")
 
     def _on_speech_finished(self) -> None:
         if self.status.text() == "●  SPEAKING":
-            self.status.setText("●  READY")
+            self._set_status("●  READY")
 
     def _on_speech_error(self, message: str) -> None:
         self._add_message("SIKA", message)
-        self.status.setText("●  SPEECH OUTPUT ISSUE")
+        self._set_status("●  SPEECH OUTPUT ISSUE")
 
     def _toggle_speech(self, enabled: bool) -> None:
         self.speak_button.setText("Voice replies: ON" if enabled else "Voice replies: OFF")
         if not enabled:
             self.speech.stop()
-            self.status.setText("●  READY")
+            self._set_status("●  READY")
 
     def closeEvent(self, event) -> None:
         self.orb.close()

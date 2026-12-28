@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import sys
 
-from PySide6.QtCore import Qt
+from PySide6.QtCore import Qt, QTimer
 from PySide6.QtGui import QFont
 from PySide6.QtWidgets import (
     QApplication,
@@ -20,6 +20,7 @@ from PySide6.QtWidgets import (
     QWidget,
 )
 
+from .orb import FloatingOrb
 from .skills.registry import SkillRegistry
 from .voice import ListenWorker, SpeechOutput
 
@@ -35,7 +36,11 @@ class SikaWindow(QMainWindow):
         self.speech.failed.connect(self._on_speech_error)
         self.speech.finished.connect(self._on_speech_finished)
         self.listener: ListenWorker | None = None
+        self.orb = FloatingOrb()
+        self.orb.activated.connect(self._toggle_visibility)
         self._build_ui()
+        self.orb.show()
+        QTimer.singleShot(0, self._position_orb)
         self._add_message("SIKA", "Hello! I'm SIKA. Speak or type a command. Try ‘open Calculator’ or ‘search for Python tutorials’. I’ll only perform actions from my approved skill list.")
 
     def _build_ui(self) -> None:
@@ -140,6 +145,40 @@ class SikaWindow(QMainWindow):
         self.setCentralWidget(root)
         self.setStyleSheet(STYLES)
 
+
+    def _set_status(self, text: str) -> None:
+        self.status.setText(text)
+        normalized = text.lower()
+        if "listening" in normalized or "microphone" in normalized:
+            state = "listening"
+        elif "transcrib" in normalized or "thinking" in normalized or "speaking" in normalized or "captured" in normalized:
+            state = "thinking"
+        elif "issue" in normalized or "failed" in normalized or "error" in normalized:
+            state = "error"
+        elif "approval" in normalized:
+            state = "approval"
+        elif "done" in normalized:
+            state = "done"
+        elif "working" in normalized or "starting" in normalized:
+            state = "working"
+        else:
+            state = "idle"
+        self.orb.set_state(state)
+
+    def _position_orb(self) -> None:
+        screen = QApplication.primaryScreen()
+        if screen is not None:
+            area = screen.availableGeometry()
+            self.orb.move(area.right() - self.orb.width() - 28, area.top() + 90)
+
+    def _toggle_visibility(self) -> None:
+        if self.isVisible():
+            self.hide()
+            return
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
     def _add_message(self, sender: str, text: str) -> None:
         card = QFrame()
         card.setObjectName("message")
@@ -172,7 +211,7 @@ class SikaWindow(QMainWindow):
             answer = "I understood your request, but I don't have a skill for that yet. I won't run arbitrary system commands. Add a reviewed skill to teach me this action."
         self._add_message("SIKA", answer)
         if self.speak_button.isChecked():
-            self.status.setText("●  SPEAKING")
+            self._set_status("●  SPEAKING")
             self.speech.speak(answer)
         else:
             self.status.setText("●  READY")
@@ -215,6 +254,7 @@ class SikaWindow(QMainWindow):
             self.status.setText("●  READY")
 
     def closeEvent(self, event) -> None:
+        self.orb.close()
         self.speech.stop()
         if self.listener is not None and self.listener.isRunning():
             self.listener.requestInterruption()

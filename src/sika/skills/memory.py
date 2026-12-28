@@ -17,7 +17,7 @@ class MemorySkill:
 
     def run(self, command: str) -> SkillResult:
         remember = re.fullmatch(
-            r"\s*(?:hey\s+)?sika[, :]*\s*remember\s+(.+?):\s*(.+)\s*",
+            r"\s*(?:hey\s+sika[, :]*\s*)?remember\s+(.+?):\s*(.+)\s*",
             command,
             flags=re.IGNORECASE | re.DOTALL,
         )
@@ -30,7 +30,7 @@ class MemorySkill:
             return SkillResult(True, f"Saved to SIKA memory: {title.strip()}.")
 
         recall = re.fullmatch(
-            r"\s*(?:hey\s+)?sika[, :]*\s*(?:recall|remember what)\s+(.+?)\s*",
+            r"\s*(?:hey\s+sika[, :]*\s*)?(?:recall|remember what)\s+(.+?)\s*",
             command,
             flags=re.IGNORECASE | re.DOTALL,
         )

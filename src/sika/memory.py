@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import sqlite3
+from contextlib import closing
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
@@ -41,7 +42,7 @@ class MemoryStore:
         return connection
 
     def _initialize(self) -> None:
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS memories (
@@ -94,7 +95,7 @@ class MemoryStore:
         if not query:
             return []
         safe_limit = max(1, min(int(limit), 100))
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             rows = connection.execute(
                 """
                 SELECT id, title, content, created_at, updated_at
@@ -123,6 +124,6 @@ class MemoryStore:
         return [self._to_memory(row) for row in rows]
 
     def delete(self, memory_id: int) -> bool:
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             cursor = connection.execute("DELETE FROM memories WHERE id = ?", (int(memory_id),))
         return cursor.rowcount > 0

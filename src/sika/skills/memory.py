@@ -4,8 +4,8 @@ from __future__ import annotations
 
 import re
 
-from .base import SkillResult
 from ..memory import MemoryStore
+from .base import SkillResult
 
 
 class MemorySkill:

@@ -172,7 +172,7 @@ class SikaWindow(QMainWindow):
             self.orb.move(area.right() - self.orb.width() - 28, area.top() + 90)
 
     def _toggle_visibility(self) -> None:
-        if self.isVisible():
+        if self.isVisible() and not self.isMinimized():
             self.hide()
             return
         self.showNormal()

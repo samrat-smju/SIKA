@@ -40,7 +40,7 @@ class MemorySkill:
             if not memories:
                 return SkillResult(True, f"I couldn't find a saved memory about {query}.")
             summary = " ".join(
-                f"{item.title}: {item.content}" for item in memories
+                f"{item.title}: {item.content[:500]}" for item in memories
             )
             return SkillResult(True, f"I found {len(memories)} saved memories. {summary}")
 
